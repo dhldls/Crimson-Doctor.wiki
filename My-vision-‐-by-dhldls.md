@@ -1,4 +1,5 @@
-# Crimson Desert Modding Infrastructure: Roadmap (2026-06-17 기준)
+# Crimson Desert Modding Infrastructure: Roadmap
+(2026-06-17 기준)
 
 ## Vision in one line
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
