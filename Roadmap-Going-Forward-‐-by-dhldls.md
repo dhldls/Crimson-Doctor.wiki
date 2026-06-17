@@ -73,7 +73,7 @@ the framework's output. The framework is the platform. CDr is its face.
 ## ROADMAP PROGRESSION
 
 ```
- NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ DONE ┌───────────────────────────────────────────────────────────────────────┐
       │ CDr v2.1.0 (shipped) + probe.asi                                      │
       │  - probe writes CrashLogV1 JSON + dmp                                 │
       │  - CDr: crash-read verdicts, save/version/setup diagnostics           │
@@ -83,8 +83,8 @@ the framework's output. The framework is the platform. CDr is its face.
               │
               │  (current in-flight: CDUMM logical mod-list enrichment in crash read)
               ▼
- P1   ┌───────────────────────────────────────────────────────────────────────┐
-      │ ADDRESS LIBRARY                                                       │
+ NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ P1   │ ADDRESS LIBRARY                                                       │
       │  - versioned CD exe offset -> stable ID DB (excludes name-mapping)    │
       │  - Denuvo virtualizes only hot-path (~1%); ~99% plaintext = mappable  │
       │  - FIRST payoff: CDr can begin resolving game-code frames             │
