@@ -165,7 +165,6 @@ holds up everything else built on it.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
   introspection. The two projects are not separate roadmaps; they are one stack, and they
   meet at the symbol seam.
-- 
 
 ## STATUS MARKERS
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
