@@ -131,7 +131,7 @@ the framework's output. The framework is the platform. CDr is its face.
       │ PLUGIN LOADER / RUNTIME                                               │
       │  - discover / load / version-check / order .asi plugins               │
       │  - conflict management across mods                                    |
-      |  - In simpler terms, this is the same core role as Skyrim's SKSE      │
+      |  - in simpler terms, this is the same core role as Skyrim's SKSE      │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
