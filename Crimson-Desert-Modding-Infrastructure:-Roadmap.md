@@ -1,5 +1,5 @@
 (2026‐06‐17 기준)
-## My Vision At A Glance
+# My Vision At A Glance
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
 the framework's output. The framework is the platform. CDr is its face. This takes the model
