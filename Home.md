@@ -5,7 +5,7 @@ crash logs, runs save / version / setup checks, and is aware of mod managers (CD
 
 CDr is also the GUI face of something larger: a foundational modding SDK for Crimson Desert
 (Address Library, Hook, VFS, crash logging), built bottom-up. The framework is the platform.
-CDr is what you see.
+CDr is a tool built on that platform.
 
 ## Start here
 
