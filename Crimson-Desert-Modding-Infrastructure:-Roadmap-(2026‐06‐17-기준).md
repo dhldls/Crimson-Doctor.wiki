@@ -1,6 +1,3 @@
-# Crimson Desert Modding Infrastructure: Roadmap
-(2026-06-17 기준)
-
 ## Vision in one line
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
