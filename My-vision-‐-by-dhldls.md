@@ -157,14 +157,15 @@ holds up everything else built on it.
 ## WHERE CDr SITS IN THE FINAL PICTURE
 
 - Not the product. The framework/SDK is the product.
-- CDr is the bundled GUI layer: it consumes crash logs (CrashLogV1) and runs diagnostics
-  (crash verdicts, save recovery, game-update audit, setup snapshot, manager evidence).
+- CDr is the bundled GUI layer: it consumes crash logs (CrashLogV1) and runs diagnostics.
+  CDr is essentially a showcase demo of what kind of mods or tools you can create using my
+  envisioned framework.
 - It is producer-agnostic by design, so it survives the probe.asi -> framework-logger swap
   with zero code change.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
   introspection. The two projects are not separate roadmaps; they are one stack, and they
   meet at the symbol seam.
-- CDr is essentially a showcase demo of what kind of mods or tools you can create using my envisioned framework.
+- 
 
 ## STATUS MARKERS
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
