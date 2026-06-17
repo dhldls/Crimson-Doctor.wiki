@@ -9,7 +9,7 @@ CDr is a tool built on that platform.
 
 ## Start here
 
-- **[My vision ‐ by dhldls](https://github.com/dhldls/Crimson-Doctor/wiki/My-vision-%E2%80%90-by-dhldls)** — the full roadmap: where CDr sits, the SDK layers (Address Library -> Hook -> VFS -> logging -> API -> loader), and what a shared address foundation unlocks for the whole CD modding scene.
+- **[My Vision](https://github.com/dhldls/Crimson-Doctor/wiki/Crimson-Desert-Modding-Infrastructure:-Roadmap)** — the full roadmap: where CDr sits, the SDK layers (Address Library -> Hook -> VFS -> logging -> API -> loader), and what a shared address foundation unlocks for the whole CD modding scene.
 
 ## What works today
 
