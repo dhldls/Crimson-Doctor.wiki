@@ -1,9 +1,11 @@
-# Crimson Desert Modding Infrastructure: Roadmap (2026-06-11 기준)
+# Crimson Desert Modding Infrastructure: Roadmap (2026-06-17 기준)
 
 ## Vision in one line
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
-the framework's output. The framework is the platform. CDr is its face.
+the framework's output. The framework is the platform. CDr is its face. This takes the model
+proven by Skyrim's SKSE and Address Library ecosystem and brings it to Crimson Desert, which
+has no such foundation yet.
 
 ---
 
@@ -205,7 +207,10 @@ holds up everything else built on it.
   meet at the symbol seam.
 
 ## STATUS MARKERS
+
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
 - In flight: CDUMM logical mod-list enrichment in the crash read (read-only, defensive)
-- Next: DMM track (read DMM-user environment state), then framework P1 onward
-- Address Library already scoped & WiP
+- P1 Address Library: real game code (.text) ~100% stably mapped across the build corpus;
+  protector sections excluded by design; now packaging the versioned id<->rva distribution
+  (.bin + JSON, incremental updates). P1 near complete.
+- Next: P2 Hook (stable hooking keyed off resolved IDs)
