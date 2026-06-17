@@ -86,8 +86,12 @@ the framework's output. The framework is the platform. CDr is its face.
  NOW  ┌───────────────────────────────────────────────────────────────────────┐
  P1   │ ADDRESS LIBRARY                                                       │
       │  - versioned CD exe offset -> stable ID DB (excludes name-mapping)    │
-      │  - Denuvo virtualizes only hot-path (~1%); ~99% plaintext = mappable  │
+      │  - real game code (.text) ~100% stably mapped across builds           │
+      │  - the unresolved tail = Denuvo protector sections (renamed each      │
+      │    build, plaintext machinery), excluded by design = not library      │
+      │    targets, not a coverage gap                                        │
       │  - FIRST payoff: CDr can begin resolving game-code frames             │
+      │  - now packaging: versioned id<->rva (.bin + JSON), incremental update│
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -112,9 +116,43 @@ the framework's output. The framework is the platform. CDr is its face.
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
+═══════════ SDK SURFACE (rides on top of the P1-P4 execution stack) ═══════════
+              │
+              ▼
+ P5   ┌───────────────────────────────────────────────────────────────────────┐
+      │ PUBLIC API / ABI  (the stable contract authors call)                  │
+      │  - exposes P1-P4 to mods: resolve id->addr, register a hook, etc.     │
+      │  - can start right after P2 (P1+P2 already make a minimal API);       │
+      │    grows as each layer lands. a living layer, not a final one         │
+      └───────────────────────────────────────────────────────────────────────┘
+              │
+              ▼
+ P6   ┌───────────────────────────────────────────────────────────────────────┐
+      │ PLUGIN LOADER / RUNTIME                                               │
+      │  - discover / load / version-check / order .asi plugins               │
+      │  - conflict management across mods                                    |
+      |  - In simpler terms, this is the same core role as Skyrim's SKSE      │
+      └───────────────────────────────────────────────────────────────────────┘
+              │
+              ▼
+ P7   ┌───────────────────────────────────────────────────────────────────────┐
+      │ LOGGING / CONFIG STANDARD                                             │
+      │  - shared log channel + config convention (ini/toml) for all mods     │
+      │  - generalizes P4's crash schema into everyday runtime logging        │
+      └───────────────────────────────────────────────────────────────────────┘
+              │
+              ▼
+ P8   ┌───────────────────────────────────────────────────────────────────────┐
+      │ RUNTIME PATTERN UTILITIES                                             │
+      │  - AOB/signature scan helpers for what P1 can't cover (dynamic        │
+      │    addresses, runtime-resolved targets)                               │
+      │  - the escape hatch on top of the stable-ID foundation                │
+      └───────────────────────────────────────────────────────────────────────┘
+              │
+              ▼
  END  ┌───────────────────────────────────────────────────────────────────────┐
       │ THE SDK SHIPS. CDr ships WITH it as the GUI companion.                │
-      │  - one install: framework (address/hook/vfs/logging) + CDr GUI        │
+      │  - one install: framework (address/hook/vfs/logging/api/loader) + CDr │
       │  - CDr consumes framework logs AND uses the Address Library to do     │
       │    game-object introspection = CEILING BROKEN                         │
       │  - CDr is complementary, not standalone: the diagnostic face of a     │
