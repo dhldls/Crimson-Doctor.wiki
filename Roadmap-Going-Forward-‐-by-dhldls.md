@@ -65,7 +65,7 @@ the framework's output. The framework is the platform. CDr is its face.
    because there are no CD symbols. The Address Library is exactly that missing symbol
    foundation. Once it exists, CDr feeds offsets through it and game-code frames resolve to
    stable IDs / functions = real game-object introspection. The same path Skyrim took
-   (Address Library first, crash-log introspection built on top). Here, one author builds
+   (Address Library first, crash-log introspection built on top). Here, one author (me) builds
    both layers.
 
 ---
