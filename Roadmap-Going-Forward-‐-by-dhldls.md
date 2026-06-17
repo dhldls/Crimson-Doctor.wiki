@@ -125,6 +125,35 @@ the framework's output. The framework is the platform. CDr is its face.
 
 ---
 
+## WHAT THIS UNLOCKS FOR THE CRIMSON DESERT MODDING SCENE
+
+CDr's crash logger reads game-code frames as raw `CrimsonDesert.exe+0x305CBC`. To turn that
+into an actual function it needs a map from address to stable ID, and that map IS the Address
+Library. So CDr is already a consumer of this layer. It just happens to be the first one.
+
+Today every tool that touches game code runs its own AOB/signature scan and re-fixes offsets
+after every patch. Same reverse-engineering, redone by each author, every update. A shared
+versioned Address Library replaces that: an author references a stable ID once, the library is
+refreshed once per patch, and everything built on it keeps working.
+
+This is the model that already carries other games' modding scenes. On Skyrim, the Address
+Library is a hard requirement listed on hundreds of mod pages: a plugin compiled against one
+game version keeps working after an update because it asks for an ID and the library resolves
+the current address. Without it, every native plugin breaks on every patch until each author
+recompiles. The shared layer is what lets one foundation hold up an entire ecosystem. Crimson
+Desert has no such layer yet.
+
+What it makes possible here:
+- Native `.asi` plugins that survive patches without per-author offset chasing.
+- Combat, gameplay, and mechanics overhauls that hook game functions directly.
+- Trainers, debug overlays, and analyzers keyed to stable IDs instead of hardcoded offsets.
+- The Hook and VFS tiers on top, so authors target a shared platform instead of shipping
+  their own injection plumbing.
+- Crash and diagnostic introspection for any tool, through the same map CDr uses.
+
+CDr is just the first thing standing on this. The point is the layer underneath, and that it
+holds up everything else built on it.
+
 ## WHERE CDr SITS IN THE FINAL PICTURE
 
 - Not the product. The framework/SDK is the product.
@@ -135,6 +164,7 @@ the framework's output. The framework is the platform. CDr is its face.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
   introspection. The two projects are not separate roadmaps; they are one stack, and they
   meet at the symbol seam.
+- CDr is essentially a showcase demo of what kind of mods or tools you can create using my envisioned framework.
 
 ## STATUS MARKERS
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
