@@ -1,11 +1,7 @@
-<!--
-  Suggested wiki page title: "Crimson Desert Modding Framework: Roadmap"
-  (renamed from "...Modding Infrastructure: Roadmap" — "Infrastructure" was vague;
-   "Framework" matches the identity now locked in.)
--->
-
 (updated 2026-06-19)
 
+#Crimson Desert Modding Framework: Roadmap
+##
 # My Vision At A Glance
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
