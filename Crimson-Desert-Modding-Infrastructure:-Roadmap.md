@@ -1,5 +1,13 @@
-(2026‐06‐17 기준)
+<!--
+  Suggested wiki page title: "Crimson Desert Modding Framework: Roadmap"
+  (renamed from "...Modding Infrastructure: Roadmap" — "Infrastructure" was vague;
+   "Framework" matches the identity now locked in.)
+-->
+
+(updated 2026-06-19)
+
 # My Vision At A Glance
+
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
 the framework's output. The framework is the platform. CDr is its face. This takes the model
@@ -11,43 +19,43 @@ has no such foundation yet.
 ## END-STATE ARCHITECTURE
 
 ```
-                        ┌────────────────────────────────────────────────────┐
-                        │              CDr  (Crimson Doctor)                 │
-                        │                                                    │
-                        │   GUI diagnostic companion. Ships WITH the SDK.    │
-                        │   Consumes crash logs, runs its own verdicts +     │
-                        │   save / version / setup diagnostics. Producer-    │
-                        │   agnostic: it never cares who wrote the log.      │
-                        └───────────────▲──────────────────────────┬─────────┘
-                                        │                          │
-                  symbol / address      │                          │ reads, read-only
-                  data (resolves        │                          │ CrashLogV1 JSON
-                  game-code frames)     │                          ▼
-                                        │            ┌─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
-                                        │               PRODUCER-AGNOSTIC SEAM
-                                        │            │  CrashLogV1 schema JSON (+dmp) │
-                                        │               cdr-crash-{stamp}.json
-                                        │            │  -> crash_log_dir              │
-                                        │            └─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
-                                        │                          ▲
- ═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
-                THE FRAMEWORK / SDK    (foundational modding platform)
- ═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
-                                        │                          │ writes
-                        ┌───────────────┴──────────────────────────┴──────────────────┐
-                        │  CRASH LOGGING        (probe.asi's successor)               │
-                        │                       in-process capture, writes CrashLogV1 │
-                        ├─────────────────────────────────────────────────────────────┤
-                        │  VFS                  virtual file system,                  │
-                        │                       mod load / overlay                    │
-                        ├─────────────────────────────────────────────────────────────┤
-                        │  HOOK                 function hooking                      │
-                        ├─────────────────────────────────────────────────────────────┤
-                        │  ADDRESS LIBRARY      versioned exe offset ->               │
-                        │                       stable ID  (THE FOUNDATION)           │
-                        └─────────────────────────────────────────────────────────────┘
-                            build order (bottom up): Address Lib -> Hook -> VFS
-                            crash logging rides as a core component
+                       ┌────────────────────────────────────────────────────┐
+                       │              CDr  (Crimson Doctor)                 │
+                       │                                                    │
+                       │   GUI diagnostic companion. Ships WITH the SDK.    │
+                       │   Consumes crash logs, runs its own verdicts +     │
+                       │   save / version / setup diagnostics. Producer-    │
+                       │   agnostic: it never cares who wrote the log.      │
+                       └───────────────▲──────────────────────────┬─────────┘
+                                       │                          │
+                 symbol / address      │                          │ reads, read-only
+                 data (resolves        │                          │ CrashLogV1 JSON
+                 game-code frames)     │                          ▼
+                                       │            ┌─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+                                       │               PRODUCER-AGNOSTIC SEAM
+                                       │            │  CrashLogV1 schema JSON (+dmp) │
+                                       │               cdr-crash-{stamp}.json
+                                       │            │  -> crash_log_dir              │
+                                       │            └─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+                                       │                          ▲
+═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
+               THE FRAMEWORK / SDK    (foundational modding platform)
+═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
+                                       │                          │ writes
+                       ┌───────────────┴──────────────────────────┴──────────────────┐
+                       │  CRASH LOGGING        (probe.asi's successor)               │
+                       │                       in-process capture, writes CrashLogV1 │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  VFS                  virtual file system,                  │
+                       │                       mod load / overlay                    │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  HOOK                 function hooking                      │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  ADDRESS LIBRARY      versioned exe offset ->               │
+                       │                       stable ID  (THE FOUNDATION)           │
+                       └─────────────────────────────────────────────────────────────┘
+                           build order (bottom up): Address Lib -> Hook -> VFS
+                           crash logging rides as a core component
 
 ```
 
@@ -82,23 +90,27 @@ has no such foundation yet.
       │  - CEILING: game-code frames capped at module+offset (no CD symbols)  │
       └───────────────────────────────────────────────────────────────────────┘
               │
-              │  (current in-flight: CDUMM logical mod-list enrichment in crash read)
               ▼
- NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ DONE ┌───────────────────────────────────────────────────────────────────────┐
  P1   │ ADDRESS LIBRARY                                                       │
       │  - versioned CD exe offset -> stable ID DB (excludes name-mapping)    │
-      │  - real game code (.text) ~100% stably mapped across builds           │
+      │  - real game code (.text) ~100% stably mapped across the build corpus │
       │  - the unresolved tail = Denuvo protector sections (renamed each      │
       │    build, plaintext machinery), excluded by design = not library      │
       │    targets, not a coverage gap                                        │
-      │  - FIRST payoff: CDr can begin resolving game-code frames             │
-      │  - now packaging: versioned id<->rva (.bin + JSON), incremental update│
+      │  - versioned id<->rva distribution built (.bin + JSON, incremental    │
+      │    update); end-to-end consumption path verified across the corpus    │
+      │  - FIRST payoff: CDr can resolve game-code frames through this map    │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
- P2   ┌───────────────────────────────────────────────────────────────────────┐
-      │ HOOK  (built on Address Library)                                      │
+ NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ P2   │ HOOK  (built on Address Library)                                      │
       │  - stable function hooking keyed off resolved IDs                     │
+      │  - engine: integrates a vetted inline-hook library (not reinvented)   │
+      │  - "hook by stable ID" path working: resolve an ID to its address in  │
+      │    the running build, then install the hook there                     │
+      │  - remaining: live in-game runtime validation                         │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -123,6 +135,8 @@ has no such foundation yet.
  P5   ┌───────────────────────────────────────────────────────────────────────┐
       │ PUBLIC API / ABI  (the stable contract authors call)                  │
       │  - exposes P1-P4 to mods: resolve id->addr, register a hook, etc.     │
+      │  - core stays in Rust; exposed through a C ABI so any language        │
+      │    (C++ included) can link against it                                 │
       │  - can start right after P2 (P1+P2 already make a minimal API);       │
       │    grows as each layer lands. a living layer, not a final one         │
       └───────────────────────────────────────────────────────────────────────┘
@@ -132,7 +146,8 @@ has no such foundation yet.
       │ PLUGIN LOADER / RUNTIME                                               │
       │  - discover / load / version-check / order .asi plugins               │
       │  - conflict management across mods                                    |
-      |  - in simpler terms, this is the same core role as Skyrim's SKSE      │
+      │  - the same core role as Skyrim's SKSE, but built on an existing      │
+      │    universal ASI loader rather than reinvented                        │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -209,7 +224,12 @@ holds up everything else built on it.
 
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
 - In flight: CDUMM logical mod-list enrichment in the crash read (read-only, defensive)
-- P1 Address Library: real game code (.text) ~100% stably mapped across the build corpus;
-  protector sections excluded by design; now packaging the versioned id<->rva distribution
-  (.bin + JSON, incremental updates). P1 near complete.
-- Next: P2 Hook (stable hooking keyed off resolved IDs)
+- P1 Address Library: COMPLETE. Real game code (.text) ~100% stably mapped across the build
+  corpus; protector sections excluded by design; versioned id<->rva distribution built
+  (.bin + JSON, incremental updates) and its end-to-end consumption path verified across
+  the corpus.
+- P2 Hook: IN PROGRESS. Inline-hook engine integrated; "hook by stable ID" working
+  (resolve an ID to its current-build address, then install the hook there). Remaining:
+  live in-game runtime validation.
+- Next: complete P2 live validation, then P5 public API can begin (P1+P2 already form a
+  minimal usable surface).
