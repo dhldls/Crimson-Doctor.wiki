@@ -4,8 +4,8 @@
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
-the framework's output. The framework is the platform. CDr is its face; also acts as a demo
-of how this framework could be used to make tools/plugins/mods for CD. This takes the model
+the framework's output. The framework is the platform. CDr is its face; a demo of how this
+framework could be used to make tools/plugins/mods for Crimson Desert. This takes the model
 proven by Skyrim's SKSE and Address Library ecosystem and brings it to Crimson Desert, which
 has no such foundation yet.
 
