@@ -1,8 +1,6 @@
 (updated 2026-06-19)
 
-# Crimson Desert Modding Framework: Roadmap
-##
-# My Vision At A Glance
+# Crimson Desert Modding Framework: My Vision At A Glance
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
