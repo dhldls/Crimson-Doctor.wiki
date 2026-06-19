@@ -1,6 +1,6 @@
 (updated 2026-06-19)
 
-#Crimson Desert Modding Framework: Roadmap
+# Crimson Desert Modding Framework: Roadmap
 ##
 # My Vision At A Glance
 
