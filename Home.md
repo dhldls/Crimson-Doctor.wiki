@@ -9,7 +9,7 @@ CDr is a tool built on that platform.
 
 ## Start here
 
-- **[My Vision](https://github.com/dhldls/Crimson-Doctor/wiki/Crimson-Desert-Modding-Framework:-My-Vision-At-a-Glance), and what a shared address foundation unlocks for the whole CD modding scene.
+- [My Vision](https://github.com/dhldls/Crimson-Doctor/wiki/Crimson-Desert-Modding-Framework:-My-Vision-At-a-Glance), and what a shared address foundation unlocks for the whole CD modding scene.
 
 ## What works today
 
