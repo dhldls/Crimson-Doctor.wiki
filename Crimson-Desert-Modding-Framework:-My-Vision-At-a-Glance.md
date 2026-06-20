@@ -223,8 +223,8 @@ holds up everything else built on it.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
   introspection. The two projects are not separate roadmaps; they are one stack, and they
   meet at the symbol seam.
-- Distribution shape (planned): the framework ships from a single page with modular downloads
-  —> one simple all-in-one for users, separate optional pieces for authors. CDr ships from its
+- Distribution shape (planned): the framework ships from a single page with modular downloads;
+  one simple all-in-one for users, separate optional pieces for authors. CDr ships from its
   own page and lists the framework as a required dependency: its first real consumer.
 
 ## STATUS MARKERS
