@@ -93,7 +93,7 @@ has no such foundation yet.
       │  - versioned id<->rva distribution built (.bin + JSON, incremental    │
       │    update); end-to-end consumption path verified across the corpus    │
       │  - proven on a REAL patch: when the game updated, the library rolled  │
-      │    forward incrementally — matched functions kept their IDs while     │
+      │    forward incrementally —> matched functions kept their IDs while    │
       │    their addresses shifted, new functions got new IDs, prior tables   │
       │    untouched. patch-survival demonstrated, not just theorized         │
       │  - FIRST payoff: CDr can resolve game-code frames through this map    │
@@ -108,7 +108,7 @@ has no such foundation yet.
       │    the running build, then install the hook there                     │
       │  - live injection validated: the framework module loads into the      │
       │    running game process, reads the real (ASLR) runtime base, game     │
-      │    stable — first code running inside the live game                   │
+      │    stable —> first code running inside the live game                  │
       │  - remaining: runtime address-resolution + hook validation in-game    │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -120,7 +120,7 @@ has no such foundation yet.
       │    them virtually in place. game folder stays clean                   │
       │  - covers all mod kinds (data, assets, plugins) under one layer       │
       │  - designed to work alongside existing mod managers rather than       │
-      │    replace them — a shared engine they can sit on top of              │
+      │    replace them —> a shared engine they can sit on top of             │
       │  - the framework becomes a real mod-loading platform                  │
       └───────────────────────────────────────────────────────────────────────┘
               │
