@@ -9,7 +9,7 @@ CDr is a tool built on that platform.
 
 ## Start here
 
-- [My Plans](https://github.com/dhldls/Crimson-Doctor/wiki/Crimson-Desert-Modding-Framework:-Vision-At-a-Glance), and what a shared address foundation unlocks for the scene.
+- [My Plans](https://github.com/dhldls/Crimson-Doctor/wiki/Crimson-Desert-Modding-Framework:-Vision-At-a-Glance), and what a shared address foundation unlocks for the whole scene.
 
 ## What works today
 
