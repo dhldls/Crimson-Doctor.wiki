@@ -74,6 +74,87 @@ has no such foundation yet.
 
 ---
 
+<!--
+  Suggested wiki page title: "Crimson Desert Modding Framework: Roadmap"
+  (renamed from "...Modding Infrastructure: Roadmap" — "Infrastructure" was vague;
+   "Framework" matches the identity now locked in.)
+-->
+
+(updated 2026-06-20)
+
+# My Vision At A Glance
+
+A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
+Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
+the framework's output. The framework is the platform. CDr is its face. This takes the model
+proven by Skyrim's SKSE and Address Library ecosystem and brings it to Crimson Desert, which
+has no such foundation yet.
+
+---
+
+## END-STATE ARCHITECTURE
+
+```
+                       ┌────────────────────────────────────────────────────┐
+                       │              CDr  (Crimson Doctor)                 │
+                       │                                                    │
+                       │   GUI diagnostic companion. Ships WITH the SDK.    │
+                       │   Consumes crash logs, runs its own verdicts +     │
+                       │   save / version / setup diagnostics. Producer-    │
+                       │   agnostic: it never cares who wrote the log.      │
+                       └───────────────▲──────────────────────────┬─────────┘
+                                       │                          │
+                 symbol / address      │                          │ reads, read-only
+                 data (resolves        │                          │ CrashLogV1 JSON
+                 game-code frames)     │                          ▼
+                                       │            ┌─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+                                       │               PRODUCER-AGNOSTIC SEAM
+                                       │            │  CrashLogV1 schema JSON (+dmp) │
+                                       │               cdr-crash-{stamp}.json
+                                       │            │  -> crash_log_dir              │
+                                       │            └─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+                                       │                          ▲
+═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
+               THE FRAMEWORK / SDK    (foundational modding platform)
+═══════════════════════════════════════╪══════════════════════════╪═══════════════════════════
+                                       │                          │ writes
+                       ┌───────────────┴──────────────────────────┴──────────────────┐
+                       │  CRASH LOGGING        (probe.asi's successor)               │
+                       │                       in-process capture, writes CrashLogV1 │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  VFS                  virtual file system,                  │
+                       │                       mod load / overlay                    │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  HOOK                 function hooking                      │
+                       ├─────────────────────────────────────────────────────────────┤
+                       │  ADDRESS LIBRARY      versioned exe offset ->               │
+                       │                       stable ID  (THE FOUNDATION)           │
+                       └─────────────────────────────────────────────────────────────┘
+                           build order (bottom up): Address Lib -> Hook -> VFS
+                           crash logging rides as a core component
+
+```
+
+---
+
+## THE TWO SEAMS THAT MAKE THIS WORK
+
+1. PRODUCER-AGNOSTIC LOG SEAM (down the right side)
+   The framework's crash logger writes CrashLogV1 JSON. CDr reads it. That is the entire
+   contract. probe.asi writes that schema today; the framework logger writes it tomorrow.
+   Swapping the producer is a deployment-config change, NOT a CDr code change. CDr generates
+   all its artifacts from the JSON, so it never knows or cares which producer ran.
+
+2. SYMBOL FEEDBACK SEAM (up the left side)  <-- this is the ceiling-breaker
+   Today CDr shows game-code frames only as module+offset (CrimsonDesert.exe+0x305CBC),
+   because there are no CD symbols. The Address Library is exactly that missing symbol
+   foundation. Once it exists, CDr feeds offsets through it and game-code frames resolve to
+   stable IDs / functions = real game-object introspection. The same path Skyrim took
+   (Address Library first, crash-log introspection built on top). Here, one author (me) builds
+   both layers.
+
+---
+
 ## ROADMAP PROGRESSION
 
 ```
@@ -95,6 +176,10 @@ has no such foundation yet.
       │    targets, not a coverage gap                                        │
       │  - versioned id<->rva distribution built (.bin + JSON, incremental    │
       │    update); end-to-end consumption path verified across the corpus    │
+      │  - proven on a REAL patch: when the game updated, the library rolled   │
+      │    forward incrementally — matched functions kept their IDs while      │
+      │    their addresses shifted, new functions got new IDs, prior tables    │
+      │    untouched. patch-survival demonstrated, not just theorized          │
       │  - FIRST payoff: CDr can resolve game-code frames through this map    │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -105,13 +190,21 @@ has no such foundation yet.
       │  - engine: integrates a vetted inline-hook library (not reinvented)   │
       │  - "hook by stable ID" path working: resolve an ID to its address in  │
       │    the running build, then install the hook there                     │
-      │  - remaining: live in-game runtime validation                         │
+      │  - live injection validated: the framework module loads into the      │
+      │    running game process, reads the real (ASLR) runtime base, game     │
+      │    stable — first code running inside the live game                   │
+      │  - remaining: runtime address-resolution + hook validation in-game    │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
  P3   ┌───────────────────────────────────────────────────────────────────────┐
       │ VFS  (built on Hook)                                                  │
-      │  - virtual file system: mod load / overlay without touching game files│
+      │  - virtual file system: mods load / overlay without touching game     │
+      │    files. real files rest outside the game folder; the game sees      │
+      │    them virtually in place. game folder stays clean                   │
+      │  - covers all mod kinds (data, assets, plugins) under one layer       │
+      │  - designed to work alongside existing mod managers rather than       │
+      │    replace them — a shared engine they can sit on top of              │
       │  - the framework becomes a real mod-loading platform                  │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -134,6 +227,8 @@ has no such foundation yet.
       │    (C++ included) can link against it                                 │
       │  - can start right after P2 (P1+P2 already make a minimal API);       │
       │    grows as each layer lands. a living layer, not a final one         │
+      │  - a future symbol/type layer (the CommonLib-equivalent: names and    │
+      │    struct/type definitions) can sit on top of this API later          │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -214,6 +309,9 @@ holds up everything else built on it.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
   introspection. The two projects are not separate roadmaps; they are one stack, and they
   meet at the symbol seam.
+- Distribution shape (planned): the framework ships from a single page with modular downloads
+  — one simple all-in-one for users, separate optional pieces for authors. CDr ships from its
+  own page and lists the framework as a required dependency: its first real consumer.
 
 ## STATUS MARKERS
 
@@ -222,9 +320,11 @@ holds up everything else built on it.
 - P1 Address Library: COMPLETE. Real game code (.text) ~100% stably mapped across the build
   corpus; protector sections excluded by design; versioned id<->rva distribution built
   (.bin + JSON, incremental updates) and its end-to-end consumption path verified across
-  the corpus.
+  the corpus. Proven on a real game patch: the library rolled forward incrementally with
+  IDs preserved across the address shift (patch-survival demonstrated).
 - P2 Hook: IN PROGRESS. Inline-hook engine integrated; "hook by stable ID" working
-  (resolve an ID to its current-build address, then install the hook there). Remaining:
-  live in-game runtime validation.
+  (resolve an ID to its current-build address, then install the hook there). Live injection
+  into the running game validated (module loads, reads the real runtime base, game stable).
+  Remaining: runtime address-resolution and hook validation in-game.
 - Next: complete P2 live validation, then P5 public API can begin (P1+P2 already form a
   minimal usable surface).
