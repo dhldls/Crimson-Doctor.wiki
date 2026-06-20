@@ -1,4 +1,4 @@
-(updated 2026-06-20, 7:56PM)
+(updated 2026-06-20, 11:40PM)
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
@@ -92,10 +92,16 @@ has no such foundation yet.
       │    targets, not a coverage gap                                        │
       │  - versioned id<->rva distribution built (.bin + JSON, incremental    │
       │    update); end-to-end consumption path verified across the corpus    │
-      │  - proven on a REAL patch: when the game updated, the library rolled  │
-      │    forward incrementally —> matched functions kept their IDs while    │
-      │    their addresses shifted, new functions got new IDs, prior tables   │
-      │    untouched. patch-survival demonstrated, not just theorized         │
+      │  - proven on REAL patches: when the game updated (more than once in a │
+      │    single day), the library rolled forward incrementally —> matched   │
+      │    functions kept their IDs while their addresses shifted, new        │
+      │    functions got new IDs, prior tables untouched. patch-survival      │
+      │    demonstrated, not just theorized                                   │
+      │  - RUNTIME-PROVEN: every mapped game-code address was checked against │
+      │    the live running game and resolved to the correct function across  │
+      │    the entire game-function set, with zero mismatches — even under    │
+      │    the game's Denuvo runtime protection. the map holds in memory, not │
+      │    only on disk                                                       │
       │  - FIRST payoff: CDr can resolve game-code frames through this map    │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -109,7 +115,13 @@ has no such foundation yet.
       │  - live injection validated: the framework module loads into the      │
       │    running game process, reads the real (ASLR) runtime base, game     │
       │    stable —> first code running inside the live game                  │
-      │  - remaining: runtime address-resolution + hook validation in-game    │
+      │  - runtime address-resolution VALIDATED in the live game: every       │
+      │    resolved game-code address was verified against the running        │
+      │    process across the full game-function set, with zero mismatches,   │
+      │    even under Denuvo's runtime protection —> the stable-ID map is     │
+      │    confirmed to hold at runtime, not just statically on disk          │
+      │  - remaining: hook-install validation in-game (the write path —       │
+      │    actually intercepting a resolved function in the live process)     │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -231,14 +243,21 @@ holds up everything else built on it.
 
 - Shipped: CDr v2.1.0, probe.asi (CrashLogV1 producer)
 - In flight: CDUMM logical mod-list enrichment in the crash read (read-only, defensive)
-- P1 Address Library: COMPLETE. Real game code (.text) ~100% stably mapped across the build
-  corpus; protector sections excluded by design; versioned id<->rva distribution built
-  (.bin + JSON, incremental updates) and its end-to-end consumption path verified across
-  the corpus. Proven on a real game patch: the library rolled forward incrementally with
-  IDs preserved across the address shift (patch-survival demonstrated).
-- P2 Hook: IN PROGRESS. Inline-hook engine integrated; "hook by stable ID" working
-  (resolve an ID to its current-build address, then install the hook there). Live injection
-  into the running game validated (module loads, reads the real runtime base, game stable).
-  Remaining: runtime address-resolution and hook validation in-game.
-- Next: complete P2 live validation, then P5 public API can begin (P1+P2 already form a
+- P1 Address Library: COMPLETE — statically AND at runtime. Real game code (.text) ~100%
+  stably mapped across the build corpus; protector sections excluded by design; versioned
+  id<->rva distribution built (.bin + JSON, incremental updates) and its end-to-end
+  consumption path verified across the corpus. Proven on real game patches (including two in
+  one day): the library rolled forward incrementally with IDs preserved across the address
+  shift. And now runtime-proven: every mapped game-code address was checked against the live
+  running game and resolved to the correct function across the entire game-function set, with
+  zero mismatches, even under Denuvo's runtime protection — the map holds in memory, not only
+  on disk.
+- P2 Hook: IN PROGRESS. Inline-hook engine integrated; "hook by stable ID" working. Live
+  injection into the running game validated (module loads, reads the real runtime base, game
+  stable). Runtime address-resolution now validated in-game: every resolved game-code address
+  verified against the live process across the full function set, zero mismatches, even under
+  the game's Denuvo runtime protection — the stable-ID map is proven to hold at runtime, not
+  only statically. Remaining: hook-install (write-path) validation in-game.
+- Next: complete P2's hook-install (write-path) validation in-game — runtime
+  address-resolution is already done. Then P5 public API can begin (P1+P2 already form a
   minimal usable surface).
