@@ -1,4 +1,4 @@
-(updated 2026-06-20)
+(updated 2026-06-20, 7:56PM)
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
