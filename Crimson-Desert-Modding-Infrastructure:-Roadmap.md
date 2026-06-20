@@ -176,10 +176,10 @@ has no such foundation yet.
       │    targets, not a coverage gap                                        │
       │  - versioned id<->rva distribution built (.bin + JSON, incremental    │
       │    update); end-to-end consumption path verified across the corpus    │
-      │  - proven on a REAL patch: when the game updated, the library rolled   │
-      │    forward incrementally — matched functions kept their IDs while      │
-      │    their addresses shifted, new functions got new IDs, prior tables    │
-      │    untouched. patch-survival demonstrated, not just theorized          │
+      │  - proven on a REAL patch: when the game updated, the library rolled  │
+      │    forward incrementally — matched functions kept their IDs while     │
+      │    their addresses shifted, new functions got new IDs, prior tables   │
+      │    untouched. patch-survival demonstrated, not just theorized         │
       │  - FIRST payoff: CDr can resolve game-code frames through this map    │
       └───────────────────────────────────────────────────────────────────────┘
               │
