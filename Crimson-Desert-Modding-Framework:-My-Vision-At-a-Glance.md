@@ -2,7 +2,7 @@
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
-the framework's output. The framework is the platform. CDr is its face. This takes the model
+the framework's output. The framework is the platform. CDr is its consumer. This takes the model
 proven by Skyrim's SKSE and Address Library ecosystem and brings it to Crimson Desert, which
 has no such foundation yet.
 
@@ -141,8 +141,6 @@ has no such foundation yet.
       │  - exposes P1-P4 to mods: resolve id->addr, register a hook, etc.     │
       │  - core stays in Rust; exposed through a C ABI so any language        │
       │    (C++ included) can link against it                                 │
-      │  - can start right after P2 (P1+P2 already make a minimal API);       │
-      │    grows as each layer lands. a living layer, not a final one         │
       │  - a future symbol/type layer (the CommonLib-equivalent: names and    │
       │    struct/type definitions) can sit on top of this API later          │
       └───────────────────────────────────────────────────────────────────────┘
