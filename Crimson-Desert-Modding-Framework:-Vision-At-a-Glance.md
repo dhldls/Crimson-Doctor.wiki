@@ -283,4 +283,4 @@ holds up everything else built on it.
 This is independent, read-only diagnostic and modding-infrastructure work. The framework loads
 mod files virtually at runtime and writes nothing to the game's own files or install folder. It
 does not modify, circumvent, or redistribute game files, and all findings here are the author's
-own independent research (+ data-side advice and scope tuning/assistance from [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods)).
+own independent research (but, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for the data-side advice and scope tuning/assistance).
