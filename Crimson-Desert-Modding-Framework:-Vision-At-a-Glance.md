@@ -78,7 +78,7 @@ has no such foundation yet.
       │ CDr v2.1.0 (shipped) + probe.asi                                      │
       │  - probe writes CrashLogV1 JSON + dmp                                 │
       │  - CDr: crash-read verdicts, save/version/setup diagnostics           │
-      │  - manager awareness: detects CDUMM/DMM, reads visible evidence       │
+      │  - manager awareness: detects DMM/CDUMM, reads visible evidence       │
       │  - CEILING: game-code frames capped at module+offset (no CD symbols)  │
       └───────────────────────────────────────────────────────────────────────┘
               │
