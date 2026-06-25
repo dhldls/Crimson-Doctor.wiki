@@ -283,4 +283,4 @@ holds up everything else built on it.
 This is independent, read-only diagnostic and modding-infrastructure work. The framework loads
 mod files virtually at runtime and writes nothing to the game's own files or install folder. It
 does not modify, circumvent, or redistribute game files, and all findings here are [my](https://www.nexusmods.com/profile/dhldls/mods)
-own independent research (but, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle and guide; gave me data-side advice and scope tuning/assistance on P3).
+own independent research (but, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle; gave me data-side advice such as known blockers/bugs/traps, provided scope tuning on P3. Consulting with AerowynX on the general direction of the VFS was the best move I could make, for the mass).
