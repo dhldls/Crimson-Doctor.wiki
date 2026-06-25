@@ -57,7 +57,7 @@ has no such foundation yet.
 
 1. PRODUCER-AGNOSTIC LOG SEAM (down the right side)
    The framework's crash logger writes CrashLogV1 JSON. CDr reads it. That is the entire
-   contract. probe.asi writes that schema today; the framework logger writes it tomorrow.
+   contract. probe.asi writes that schema today but the framework will replace it in future.
    Swapping the producer is a deployment-config change, NOT a CDr code change. CDr generates
    all its artifacts from the JSON, so it never knows or cares which producer ran.
 
