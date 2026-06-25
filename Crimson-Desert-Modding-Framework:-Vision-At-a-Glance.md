@@ -1,4 +1,4 @@
-(updated 2026-06-20, 2:58AM)
+(updated 2026-06-25)
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
@@ -106,33 +106,43 @@ has no such foundation yet.
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
- NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ DONE ┌───────────────────────────────────────────────────────────────────────┐
  P2   │ HOOK  (built on Address Library)                                      │
       │  - stable function hooking keyed off resolved IDs                     │
-      │  - engine: integrates a vetted inline-hook library (not reinvented)   │
+      │  - engine: a from-scratch inline-hook engine built for this target,   │
+      │    because off-the-shelf engines refused some of the game's function  │
+      │    prologues (notably modern AVX prologues). pure-Rust core, with a   │
+      │    third-party decoder used only for instruction-length decoding      │
       │  - "hook by stable ID" path working: resolve an ID to its address in  │
       │    the running build, then install the hook there                     │
       │  - live injection validated: the framework module loads into the      │
       │    running game process, reads the real (ASLR) runtime base, game     │
       │    stable —> first code running inside the live game                  │
-      │  - runtime address-resolution VALIDATED in the live game: every       │
-      │    resolved game-code address was verified against the running        │
-      │    process across the full game-function set, with zero mismatches,   │
-      │    even under Denuvo's runtime protection —> the stable-ID map is     │
-      │    confirmed to hold at runtime, not just statically on disk          │
-      │  - remaining: hook-install validation in-game (the write path —       │
-      │    actually intercepting a resolved function in the live process)     │
+      │  - runtime address-resolution validated in the live game: every       │
+      │    resolved game-code address verified against the running process    │
+      │    across the full game-function set, zero mismatches, even under     │
+      │    Denuvo's runtime protection                                        │
+      │  - HOOK-INSTALL (write path) LIVE-PROVEN: resolved functions were     │
+      │    intercepted, held through live use, and cleanly restored in the    │
+      │    running game across every relocation class the engine handles,     │
+      │    under Denuvo, with clean failure when a case is unsupported (no    │
+      │    game bytes touched on abort)                                       │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
- P3   ┌───────────────────────────────────────────────────────────────────────┐
-      │ VFS  (built on Hook)                                                  │
+ NOW  ┌───────────────────────────────────────────────────────────────────────┐
+ P3   │ VFS  (built on Hook)                                                  │
       │  - virtual file system: mods load / overlay without touching game     │
       │    files. real files rest outside the game folder; the game sees      │
       │    them virtually in place. game folder stays clean                   │
       │  - covers all mod kinds (data, assets, plugins) under one layer       │
       │  - designed to work alongside existing mod managers rather than       │
       │    replace them —> a shared engine they can sit on top of             │
+      │  - PROGRESS: the game's runtime asset-load path is located and hooked │
+      │    live; asset requests are intercepted and tied to their virtual     │
+      │    paths in the running game, read-only, with no crashes. first real  │
+      │    asset overlay (serving a modded asset in place of the original) is │
+      │    the step underway now                                              │
       │  - the framework becomes a real mod-loading platform                  │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -248,16 +258,29 @@ holds up everything else built on it.
   id<->rva distribution built (.bin + JSON, incremental updates) and its end-to-end
   consumption path verified across the corpus. Proven on real game patches (including two in
   one day): the library rolled forward incrementally with IDs preserved across the address
-  shift. And now runtime-proven: every mapped game-code address was checked against the live
+  shift. And runtime-proven: every mapped game-code address was checked against the live
   running game and resolved to the correct function across the entire game-function set, with
   zero mismatches, even under Denuvo's runtime protection; the map holds in memory, not only
   on disk.
-- P2 Hook: IN PROGRESS. Inline-hook engine integrated; "hook by stable ID" working. Live
-  injection into the running game validated (module loads, reads the real runtime base, game
-  stable). Runtime address-resolution now validated in-game: every resolved game-code address
-  verified against the live process across the full function set, zero mismatches, even under
-  the game's Denuvo runtime protection; the stable-ID map is proven to hold at runtime, not
-  only statically. Remaining: hook-install (write-path) validation in-game.
-- Next: complete P2's hook-install (write-path) validation in-game; runtime
-  address-resolution is already done. Then P5 public API can begin (P1+P2 already form a
-  minimal usable surface).
+- P2 Hook: COMPLETE (core). A from-scratch inline-hook engine keyed off resolved IDs, built
+  because off-the-shelf engines refused some of the game's function prologues. Live injection
+  validated, runtime address-resolution validated in-game, and the hook-install (write path)
+  is now live-proven: resolved functions intercepted, held through live use, and cleanly
+  restored in the running game across every relocation class the engine handles, under Denuvo,
+  with clean no-op failure on unsupported cases. Remaining items are incremental hardening, not
+  blockers.
+- P3 VFS: IN PROGRESS. The game's runtime asset-load path is located and hooked live; asset
+  requests are intercepted and tied to their virtual paths in the running game, read-only, with
+  no crashes. The first real asset overlay (serving a modded asset in place of the original) is
+  the step underway now.
+- Next: land the first asset overlay to close P3's core, then P5 public API can begin (P1+P2
+  already form a minimal usable surface).
+
+---
+
+## A NOTE ON SCOPE
+
+This is independent, read-only diagnostic and modding-infrastructure work. The framework loads
+mod files virtually at runtime and writes nothing to the game's own files or install folder. It
+does not modify, circumvent, or redistribute game files, and all findings here are the author's
+own independent research (+ data-side senior advice and assistance from [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods)).
