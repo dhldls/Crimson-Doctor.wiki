@@ -194,11 +194,9 @@ has no such foundation yet.
               ▼
  END  ┌───────────────────────────────────────────────────────────────────────┐
       │ THE SDK SHIPS. CDr ships WITH it as the GUI companion.                │
-      │  - one install: framework (address/hook/vfs/logging/api/loader) + CDr │
+      │  - one install: framework (address/hook/vfs/logging/api/loader)       │
       │  - CDr consumes framework logs AND uses the Address Library to do     │
       │    game-object introspection = CEILING BROKEN                         │
-      │  - CDr is complementary, not standalone: the diagnostic face of a     │
-      │    full modding platform                                              │
       └───────────────────────────────────────────────────────────────────────┘
 
 ```
