@@ -99,7 +99,7 @@ has no such foundation yet.
       │    demonstrated, not just theorized                                   │
       │  - RUNTIME-PROVEN: every mapped game-code address was checked against │
       │    the live running game and resolved to the correct function across  │
-      │    the entire game-function set, with zero mismatches — even under    │
+      │    the entire game-function set, with zero mismatches, even under     │
       │    the game's Denuvo runtime protection. the map holds in memory, not │
       │    only on disk                                                       │
       │  - FIRST payoff: CDr can resolve game-code frames through this map    │
