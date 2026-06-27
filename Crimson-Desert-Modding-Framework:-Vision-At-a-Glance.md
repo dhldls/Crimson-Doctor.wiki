@@ -1,4 +1,4 @@
-(updated 2026-06-25)
+(updated 2026-06-27)
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
@@ -140,9 +140,12 @@ has no such foundation yet.
       │    replace them —> a shared engine they can sit on top of             │
       │  - PROGRESS: the game's runtime asset-load path is located and hooked │
       │    live; asset requests are intercepted and tied to their virtual     │
-      │    paths in the running game, read-only, with no crashes. first real  │
-      │    asset overlay (serving a modded asset in place of the original) is │
-      │    the step underway now                                              │
+      │    paths in the running game, read-only, with no crashes. the runtime │
+      │    write path is live-validated as a mechanism: injection into the    │
+      │    live render process, the asset-read interception holding through   │
+      │    gameplay, and the in-place overwrite all proven in the running     │
+      │    game. landing the first visible asset overlay (serving a modded    │
+      │    asset at the correct load stage) is the step underway now          │
       │  - the framework becomes a real mod-loading platform                  │
       └───────────────────────────────────────────────────────────────────────┘
               │
@@ -221,6 +224,14 @@ the current address. Without it, every native plugin breaks on every patch until
 recompiles. The shared layer is what lets one foundation hold up an entire ecosystem. Crimson
 Desert has no such layer yet.
 
+There are existing community tools that extract and repack the game's archives offline, and
+they are good work. They run outside the game and rewrite files on disk, which runs into the
+game's own integrity checks and a fixed-size constraint on repacked entries. This framework
+sits in a different place: it overlays mod files virtually at runtime, in memory, while the
+game runs, so it leaves the install untouched and rides on the patch-surviving Address Library
+underneath. The location and format knowledge is shared ground for the scene. The runtime
+platform on top of it is what this project adds.
+
 What it makes possible here:
 - Native `.asi` plugins that survive patches without per-author offset chasing.
 - Combat, gameplay, and mechanics overhauls that hook game functions directly.
@@ -237,7 +248,7 @@ holds up everything else built on it.
 - Not the product. The framework/SDK is the product.
 - CDr is the bundled GUI layer: it consumes crash logs (CrashLogV1) and runs diagnostics.
   CDr is essentially a partial showcase/demo of stuff that you could do with your mod/tool
-  using my envisioned framework.
+  using [my](https://www.nexusmods.com/profile/dhldls/mods) envisioned framework.
 - It is producer-agnostic by design, so it survives the probe.asi -> framework-logger swap
   with zero code change.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
@@ -246,6 +257,22 @@ holds up everything else built on it.
 - Distribution shape (planned): the framework ships from a single page with modular downloads;
   one simple all-in-one for users, separate optional pieces for authors. CDr ships from its
   own page and lists the framework as a required dependency: its first real consumer.
+
+## DISCIPLINE / VALIDATION
+
+Every layer is proven against the live, running game. What's proven ain't theory.
+
+- P1's address map was runtime-checked across the entire game-function set with zero
+  mismatches, and held across real patches (including two in one day v1.12.xx).
+- P2's hook was live-injected, installed, held through gameplay, and cleanly restored across
+  every relocation class the engine handles.
+- P3's VFS interception and the runtime write path have been exercised across 40+ live
+  in-game test cycles (more than `two dozen` in P3 VFS alone). Each finding was re-tested
+  against fresh runtime data before it was trusted.
+
+Every framework build is independently byte-verified (SHA-256 plus disassembly) before it
+touches the game. Implementer output is never taken on self-report; it is checked against the
+actual binary.
 
 ## STATUS MARKERS
 
@@ -269,8 +296,10 @@ holds up everything else built on it.
   blockers.
 - P3 VFS: IN PROGRESS. The game's runtime asset-load path is located and hooked live; asset
   requests are intercepted and tied to their virtual paths in the running game, read-only, with
-  no crashes. The first real asset overlay (serving a modded asset in place of the original) is
-  the step underway now.
+  no crashes. The runtime write path is live-validated as a mechanism: process injection,
+  read interception, and in-place overwrite all proven in the running game. Landing the first
+  visible asset overlay (serving a modded asset at the correct load stage) is the step underway
+  now.
 - Next: land the first asset overlay to close P3's core, then P5 public API can begin (P1+P2
   already form a minimal usable surface).
 
@@ -281,4 +310,4 @@ holds up everything else built on it.
 This is independent, read-only diagnostic and modding-infrastructure work. The framework loads
 mod files virtually at runtime and writes nothing to the game's own files or install folder. It
 does not modify, circumvent, or redistribute game files, and all findings here are [my](https://www.nexusmods.com/profile/dhldls/mods)
-own independent research (exception, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle/RE consultant; gave me data-side advice such as known blockers/bugs/traps, provided scope tuning on P3. Consulting with AerowynX on the general direction of the VFS was the best move I could make while designing it from scratch; we discussed towards locking-in a single best direction for the CD scene unity/stability).
+own independent research (exception, shoutout to [[@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods)](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle/RE consultant; gave me data-side advice such as known blockers/bugs/traps, provided scope tuning on P3. Consulting with AerowynX on the general direction of the VFS was the best move I could make while designing it from scratch; we discussed towards locking-in a single best direction for the CD scene unity/stability).
