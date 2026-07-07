@@ -1,4 +1,4 @@
-(updated 2026-06-27)
+(updated 2026-07-07)
 
 A foundational modding SDK/framework for Crimson Desert (Address Library + Hook + VFS +
 Crash Logging), with CDr shipping alongside it as the GUI diagnostic companion that consumes
@@ -138,15 +138,22 @@ has no such foundation yet.
       │  - covers all mod kinds (data, assets, plugins) under one layer       │
       │  - designed to work alongside existing mod managers rather than       │
       │    replace them —> a shared engine they can sit on top of             │
-      │  - PROGRESS: the game's runtime asset-load path is located and hooked │
-      │    live; asset requests are intercepted and tied to their virtual     │
-      │    paths in the running game, read-only, with no crashes. the runtime │
-      │    write path is live-validated as a mechanism: injection into the    │
-      │    live render process, the asset-read interception holding through   │
-      │    gameplay, and the in-place overwrite all proven in the running     │
-      │    game. landing the first visible asset overlay (serving a modded    │
-      │    asset at the correct load stage) is the step underway now          │
-      │  - the framework becomes a real mod-loading platform                  │
+      │  - CORE DONE: the game's runtime asset-load path is located and       │
+      │    hooked live, and the first visible asset overlay has LANDED. a     │
+      │    modded asset served at runtime changed what appears on screen in   │
+      │    the running game, confirmed against a clean vanilla capture,       │
+      │    under Denuvo, with the game folder left untouched                  │
+      │  - PRECISION PROVEN: a single named asset can be replaced exactly,    │
+      │    by name, without disturbing its same-size siblings, verified down  │
+      │    to the byte with self-checking logs, and repeated across multiple  │
+      │    targets. this also held across a real game patch (the address      │
+      │    layer rolled forward and the same targets still resolved and       │
+      │    replaced on the new build)                                         │
+      │  - NOW: mapping which asset classes are reflected on screen at a      │
+      │    given viewpoint, so a mod can aim a change where it is seen.       │
+      │    broader asset-class coverage (audio, meshes, and the rest) rides   │
+      │    the same intercept and follows                                     │
+      │  - the framework is now a real mod-loading platform                   │
       └───────────────────────────────────────────────────────────────────────┘
               │
               ▼
@@ -248,7 +255,7 @@ holds up everything else built on it.
 - Not the product. The framework/SDK is the product.
 - CDr is the bundled GUI layer: it consumes crash logs (CrashLogV1) and runs diagnostics.
   CDr is essentially a partial showcase/demo of stuff that you could do with your mod/tool
-  using [my](https://www.nexusmods.com/profile/dhldls/mods) envisioned framework.
+  using [[my](https://www.nexusmods.com/profile/dhldls/mods)](https://www.nexusmods.com/profile/dhldls/mods) envisioned framework.
 - It is producer-agnostic by design, so it survives the probe.asi -> framework-logger swap
   with zero code change.
 - The Address Library is what lets CDr graduate from "module+offset" to true game-object
@@ -263,12 +270,14 @@ holds up everything else built on it.
 Every layer is proven against the live, running game. What's proven ain't theory.
 
 - P1's address map was runtime-checked across the entire game-function set with zero
-  mismatches, and held across real patches (including two in one day v1.12.xx).
+  mismatches, and held across real patches (including two in one day v1.12.xx, and again on
+  the later v1.13.xx patch).
 - P2's hook was live-injected, installed, held through gameplay, and cleanly restored across
   every relocation class the engine handles.
-- P3's VFS interception and the runtime write path have been exercised across 40+ live
-  in-game test cycles (more than `two dozen` in P3 VFS alone). Each finding was re-tested
-  against fresh runtime data before it was trusted.
+- P3's VFS interception, the runtime write path, the first visible overlay, and named
+  single-asset precision replacement have all been exercised across 40+ live in-game test
+  cycles (more than `two dozen` in P3 VFS alone). Each finding was re-tested against fresh
+  runtime data before it was trusted.
 
 Every framework build is independently byte-verified (SHA-256 plus disassembly) before it
 touches the game. Implementer output is never taken on self-report; it is checked against the
@@ -282,11 +291,11 @@ actual binary.
   stably mapped across the build corpus; protector sections excluded by design; versioned
   id<->rva distribution built (.bin + JSON, incremental updates) and its end-to-end
   consumption path verified across the corpus. Proven on real game patches (including two in
-  one day): the library rolled forward incrementally with IDs preserved across the address
-  shift. And runtime-proven: every mapped game-code address was checked against the live
-  running game and resolved to the correct function across the entire game-function set, with
-  zero mismatches, even under Denuvo's runtime protection; the map holds in memory, not only
-  on disk.
+  one day, and again on the later patch): the library rolled forward incrementally with IDs
+  preserved across the address shift. And runtime-proven: every mapped game-code address was
+  checked against the live running game and resolved to the correct function across the entire
+  game-function set, with zero mismatches, even under Denuvo's runtime protection; the map
+  holds in memory, not only on disk.
 - P2 Hook: COMPLETE (core). A from-scratch inline-hook engine keyed off resolved IDs, built
   because off-the-shelf engines refused some of the game's function prologues. Live injection
   validated, runtime address-resolution validated in-game, and the hook-install (write path)
@@ -294,14 +303,19 @@ actual binary.
   restored in the running game across every relocation class the engine handles, under Denuvo,
   with clean no-op failure on unsupported cases. Remaining items are incremental hardening, not
   blockers.
-- P3 VFS: IN PROGRESS. The game's runtime asset-load path is located and hooked live; asset
-  requests are intercepted and tied to their virtual paths in the running game, read-only, with
-  no crashes. The runtime write path is live-validated as a mechanism: process injection,
-  read interception, and in-place overwrite all proven in the running game. Landing the first
-  visible asset overlay (serving a modded asset at the correct load stage) is the step underway
-  now.
-- Next: land the first asset overlay to close P3's core, then P5 public API can begin (P1+P2
-  already form a minimal usable surface).
+- P3 VFS: CORE DONE, precision proven, visual mapping in progress. The game's runtime
+  asset-load path is located and hooked live, and the first visible asset overlay has LANDED:
+  a modded asset served at runtime changed what appears on screen in the running game,
+  confirmed against a clean vanilla capture, under Denuvo, with the game folder left untouched.
+  Precision targeting then followed and is proven repeatedly: a single named asset is replaced
+  exactly, by name, without disturbing its same-size siblings, verified down to the byte with
+  self-checking logs. This held across a real game patch (the address layer rolled forward and
+  the same targets still resolved and replaced on the new build). Current work is mapping which
+  asset classes are reflected on screen at a given viewpoint, so a mod can aim a change where
+  it will be seen. Broader asset-class coverage (audio, meshes, and the rest) rides the same
+  intercept and follows.
+- Next: finish the visual-class mapping, then the P5 public API can begin (P1 and P2 already
+  form a minimal usable surface, and P3's core is now proven end to end).
 
 ---
 
@@ -310,4 +324,4 @@ actual binary.
 This is independent, read-only diagnostic and modding-infrastructure work. The framework loads
 mod files virtually at runtime and writes nothing to the game's own files or install folder. It
 does not modify, circumvent, or redistribute game files, and all findings here are [my](https://www.nexusmods.com/profile/dhldls/mods)
-own independent research (exception, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle/RE consultant; gave me data-side advice such as known blockers/bugs/traps, provided scope tuning on P3. Consulting with AerowynX on the general direction of the VFS was the best move I could make while designing it from scratch; we discussed towards locking-in a single best direction for the CD scene unity/stability).
+own independent research (exception, shoutout to [@AerowynX](https://www.nexusmods.com/profile/AerowynX/mods) for being the data-layer oracle/RE consultant; gave me data-side advice such as known blockers/bugs/traps, provided scope tuning on P3. Consulting with AerowynX on the general direction of the VFS was the best move I could make while designing it from scratch; we discussed towards locking-in a single best direction for the CD scene; unity/stability).
